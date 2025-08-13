@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JS Drum Kit</title>
+  <link rel="icon" href="https://fav.farm/🔥" />
+  <style>
+    /* --- Color Palette --- */
+    .first-color { background: #ebebe3; }
+    .second-color { background: #2b2b28; }
+    .third-color { background: #4a4a48; }
+    .fourth-color { background: #c19898; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #ebebe3;
+      color: #2b2b28;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      max-width: 800px;
+    }
+
+    .key {
+      border: 4px solid #2b2b28;
+      border-radius: 10px;
+      padding: 1rem;
+      width: 80px;
+      height: 80px;
+      text-align: center;
+      background: #4a4a48;
+      color: #ebebe3;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Hover effect */
+    .key:hover {
+      background: #c19898;
+      color: #2b2b28;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #c19898;
+    }
+
+    /* Playing effect (press) */
+    .key.playing {
+      transform: scale(1.1);
+      border-color: #c19898;
+      box-shadow: 0 0 20px #c19898;
+      background: #c19898;
+      color: #2b2b28;
+    }
+
+    /* Make hover and playing blend smoothly */
+    .key:hover.playing {
+      transform: scale(1.15);
+    }
+
+    .key kbd {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .key .sound {
+      font-size: 0.8rem;
+      color: #c19898;
+      margin-top: 0.5rem;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="keys">
+    <div data-key="65" class="key">
+      <kbd>A</kbd>
+      <span class="sound">clap</span>
+    </div>
+    <div data-key="83" class="key">
+      <kbd>S</kbd>
+      <span class="sound">hihat</span>
+    </div>
+    <div data-key="68" class="key">
+      <kbd>D</kbd>
+      <span class="sound">kick</span>
+    </div>
+    <div data-key="70" class="key">
+      <kbd>F</kbd>
+      <span class="sound">openhat</span>
+    </div>
+    <div data-key="71" class="key">
+      <kbd>G</kbd>
+      <span class="sound">boom</span>
+    </div>
+    <div data-key="72" class="key">
+      <kbd>H</kbd>
+      <span class="sound">ride</span>
+    </div>
+    <div data-key="74" class="key">
+      <kbd>J</kbd>
+      <span class="sound">snare</span>
+    </div>
+    <div data-key="75" class="key">
+      <kbd>K</kbd>
+      <span class="sound">tom</span>
+    </div>
+    <div data-key="76" class="key">
+      <kbd>L</kbd>
+      <span class="sound">tink</span>
+    </div>
+  </div>
+
+  <!-- Sounds -->
+  <audio data-key="65" src="sounds/clap.wav"></audio>
+  <audio data-key="83" src="sounds/hihat.wav"></audio>
+  <audio data-key="68" src="sounds/kick.wav"></audio>
+  <audio data-key="70" src="sounds/openhat.wav"></audio>
+  <audio data-key="71" src="sounds/boom.wav"></audio>
+  <audio data-key="72" src="sounds/ride.wav"></audio>
+  <audio data-key="74" src="sounds/snare.wav"></audio>
+  <audio data-key="75" src="sounds/tom.wav"></audio>
+  <audio data-key="76" src="sounds/tink.wav"></audio>
+
+  <script>
+    function playSound(e) {
+      const audio = document.querySelector(`audio[data-key="${e.keyCode}"]`);
+      const key = document.querySelector(`.key[data-key="${e.keyCode}"]`);
+      if (!audio) return;
+
+      audio.currentTime = 0; // rewind to start
+      audio.play();
+      key.classList.add('playing');
+    }
+
+    function removeTransition(e) {
+      if (e.propertyName !== 'transform') return;
+      this.classList.remove('playing');
+    }
+
+    const keys = document.querySelectorAll('.key');
+    keys.forEach(key => key.addEventListener('transitionend', removeTransition));
+    window.addEventListener('keydown', playSound);
+
+    // Mouse click support
+    keys.forEach(key => {
+      key.addEventListener('click', () => {
+        const keyCode = key.getAttribute('data-key');
+        const audio = document.querySelector(`audio[data-key="${keyCode}"]`);
+        if (!audio) return;
+        audio.currentTime = 0;
+        audio.play();
+        key.classList.add('playing');
+      });
+    });
+  </script>
+</body>
+</html>
